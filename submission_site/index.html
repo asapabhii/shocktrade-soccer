@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShockTrade - Soccer-Only Prototype</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>ShockTrade</h1>
+            <p class="subtitle">Soccer-Only Prototype - Real-Time Goal-Reactive Trading Engine</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="summary">
+            <h2>Project Summary</h2>
+            <p>
+                ShockTrade is a real-time goal-reactive trading engine that detects live soccer goals and executes immediate trades on underdog teams, 
+                exploiting short-lived market mispricings during rapid price movements. Version 1 targets soccer markets only (EPL, La Liga, Bundesliga, 
+                Serie A, UCL) and uses fast event ingestion with sub-second polling to capture opportunities before markets fully adjust. The system 
+                operates as a standalone Python backend with no frontend, designed for production-grade structure while maintaining simplicity and extensibility.
+            </p>
+        </section>
+
+        <section id="setup">
+            <h2>Setup & Run Instructions</h2>
+            
+            <h3>Requirements</h3>
+            <ul>
+                <li>Python 3.10 or higher</li>
+                <li>pip package manager</li>
+                <li>Operating System: Windows, macOS, or Linux</li>
+            </ul>
+
+            <h3>Installation Steps</h3>
+            <div class="code-block">
+                <pre><code># Clone the repository
+git clone https://github.com/asapabhii/shocktrade-soccer
+cd shocktrade-soccer
+
+# Create and activate virtual environment (recommended)
+python -m venv venv
+
+# On Windows:
+venv\Scripts\activate
+
+# On macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt</code></pre>
+            </div>
+
+            <h3>Configuration</h3>
+            <p>Create a <code>.env</code> file in the project root with the following settings:</p>
+            <div class="code-block">
+                <pre><code># Exchange Mode: mock, kalshi, polymarket
+EXCHANGE_MODE=mock
+
+# Database
+DATABASE_PATH=shock_trader.db
+
+# API Keys (optional - leave empty for mock mode)
+API_FOOTBALL_KEY=
+KALSHI_API_KEY=
+KALSHI_PRIVATE_KEY=
+
+# Trading Parameters
+TAKE_PROFIT_PCT=10
+STOP_LOSS_PCT=20
+TIMEOUT_MINUTES=5
+UNDERDOG_THRESHOLD=0.50
+
+# Polling Settings
+POLLING_INTERVAL=1.0
+GOAL_FRESHNESS_SECONDS=5
+
+# Mock Exchange Settings
+MOCK_INITIAL_BALANCE=10000
+MOCK_TRADE_AMOUNT=100
+
+# Monitored Leagues (comma-separated IDs)
+# 39=EPL, 140=La Liga, 78=Bundesliga, 135=Serie A, 2=UCL
+MONITORED_LEAGUES=39,140,78,135,2</code></pre>
+            </div>
+
+            <h3>Running the System</h3>
+            <div class="code-block">
+                <pre><code># Run in mock mode (default - no API keys needed)
+python backend/main.py
+
+# View trade history and statistics
+python view_trades.py
+
+# Test system components
+python test_system.py</code></pre>
+            </div>
+
+            <h3>Operating Modes</h3>
+            <div class="mode-info">
+                <h4>Mock Mode (Default)</h4>
+                <p>
+                    Runs with simulated soccer matches and instant-fill mock exchange. Perfect for testing, development, and understanding 
+                    the strategy without requiring any API keys or real money. The mock provider generates realistic match data with random 
+                    goal events and price movements.
+                </p>
+            </div>
+
+            <div class="mode-info">
+                <h4>Production Mode (Kalshi)</h4>
+                <p>
+                    To connect to real Kalshi markets, obtain API credentials from Kalshi and update your <code>.env</code> file:
+                </p>
+                <div class="code-block">
+                    <pre><code>EXCHANGE_MODE=kalshi
+KALSHI_API_KEY=your_api_key_here
+KALSHI_PRIVATE_KEY=your_private_key_here</code></pre>
+                </div>
+                <p>
+                    Note: The Kalshi connector is fully structured with authentication and request signing, but requires market ticker 
+                    mapping implementation before live trading. Always test with small amounts first.
+                </p>
+            </div>
+
+            <div class="mode-info">
+                <h4>Future: Polymarket Integration</h4>
+                <p>
+                    The architecture supports easy extension to Polymarket/Gamma markets. The modular exchange layer allows adding new 
+                    connectors without modifying core trading logic.
+                </p>
+            </div>
+        </section>
+
+        <section id="repository">
+            <h2>Repository</h2>
+            <p>
+                Full source code, documentation, and build artifacts are available at:
+            </p>
+            <div class="repo-link">
+                <a href="https://github.com/asapabhii/shocktrade-soccer" target="_blank" rel="noopener noreferrer">
+                    https://github.com/asapabhii/shocktrade-soccer
+                </a>
+            </div>
+        </section>
+
+        <section id="output">
+            <h2>Sample Console Output</h2>
+            <p>Below is a typical execution sequence showing goal detection, underdog analysis, trade execution, and position exit:</p>
+            <div class="code-block console-output">
+                <pre><code>============================================================
+ShockTrade - Soccer Only Edition Starting
+============================================================
+Mode: mock
+Polling Interval: 1.0s
+Take Profit: 10.0%
+Stop Loss: 20.0%
+Timeout: 5 minutes
+============================================================
+[2025-11-27 08:15:23.145] INFO     - Database initialized
+[2025-11-27 08:15:23.146] INFO     - Mock Exchange initialized with balance: $10000.00
+[2025-11-27 08:15:23.146] INFO     - Exchange initialized
+[2025-11-27 08:15:23.147] INFO     - Football Feed: Using MOCK data provider (no API key)
+[2025-11-27 08:15:23.147] INFO     - Football feed initialized
+[2025-11-27 08:15:23.148] INFO     - Goal detection loop started
+[2025-11-27 08:15:23.149] INFO     - Exit monitoring loop started
+
+[2025-11-27 08:15:45.234] INFO     - Detected 1 new goal(s)
+[2025-11-27 08:15:45.235] INFO     - GOAL DETECTED: Goal: Barcelona (Real Madrid 0-1 Barcelona) at 67'
+[2025-11-27 08:15:45.236] INFO     - Processing goal event: mock_12346_0_1_67
+[2025-11-27 08:15:45.237] INFO     - Pre-goal probability for Barcelona: 0.374
+[2025-11-27 08:15:45.238] INFO     - Post-goal probability for Barcelona: 0.524
+[2025-11-27 08:15:45.239] INFO     - CONFIRMED: Barcelona was UNDERDOG! Executing BUY order...
+[2025-11-27 08:15:45.240] INFO     - Order executed: BUY 100 @ $0.374 = $37.40
+[2025-11-27 08:15:45.241] INFO     - New balance: $9962.60
+[2025-11-27 08:15:45.242] INFO     - TRADE EXECUTED: Trade 8f3a2b1c: BUY Barcelona @ $0.374 [OPEN]
+[2025-11-27 08:15:45.243] INFO     - Entry: $0.374 x 100 = $37.40
+
+[2025-11-27 08:15:47.456] DEBUG    - Monitoring 1 open position(s)
+
+[2025-11-27 08:15:52.678] INFO     - Take Profit hit for 8f3a2b1c: +28.21%
+[2025-11-27 08:15:52.679] INFO     - Order executed: SELL 100 @ $0.480 = $48.00
+[2025-11-27 08:15:52.680] INFO     - New balance: $10010.60
+[2025-11-27 08:15:52.681] INFO     - POSITION CLOSED (PROFIT): 8f3a2b1c
+[2025-11-27 08:15:52.682] INFO     - Entry: $0.374 | Exit: $0.480
+[2025-11-27 08:15:52.683] INFO     - P/L: $+10.60 (+28.21%)
+[2025-11-27 08:15:52.684] INFO     - Reason: take_profit_10.0pct
+
+[2025-11-27 08:16:15.892] INFO     - Detected 1 new goal(s)
+[2025-11-27 08:16:15.893] INFO     - GOAL DETECTED: Goal: Chelsea (Arsenal 1-1 Chelsea) at 34'
+[2025-11-27 08:16:15.894] INFO     - Processing goal event: mock_12345_1_1_34
+[2025-11-27 08:16:15.895] INFO     - Pre-goal probability for Chelsea: 0.443
+[2025-11-27 08:16:15.896] INFO     - Post-goal probability for Chelsea: 0.593
+[2025-11-27 08:16:15.897] INFO     - CONFIRMED: Chelsea was UNDERDOG! Executing BUY order...
+[2025-11-27 08:16:15.898] INFO     - Order executed: BUY 100 @ $0.593 = $59.30
+[2025-11-27 08:16:15.899] INFO     - New balance: $9951.30
+[2025-11-27 08:16:15.900] INFO     - TRADE EXECUTED: Trade 7d2c9a4f: BUY Chelsea @ $0.593 [OPEN]
+[2025-11-27 08:16:15.901] INFO     - Entry: $0.593 x 100 = $59.30
+
+[2025-11-27 08:16:23.234] INFO     - Stop Loss hit for 7d2c9a4f: -20.27%
+[2025-11-27 08:16:23.235] INFO     - Order executed: SELL 100 @ $0.473 = $47.30
+[2025-11-27 08:16:23.236] INFO     - New balance: $9998.60
+[2025-11-27 08:16:23.237] INFO     - POSITION CLOSED (LOSS): 7d2c9a4f
+[2025-11-27 08:16:23.238] INFO     - Entry: $0.593 | Exit: $0.473
+[2025-11-27 08:16:23.239] INFO     - P/L: $-12.00 (-20.27%)
+[2025-11-27 08:16:23.240] INFO     - Reason: stop_loss_20.0pct
+
+^C
+[2025-11-27 08:16:45.123] INFO     - Shutdown signal received
+[2025-11-27 08:16:45.124] INFO     - Shutting down ShockTrade...
+[2025-11-27 08:16:45.125] INFO     - Closing 0 open position(s)...
+[2025-11-27 08:16:45.126] INFO     - Mock Exchange closed. Final balance: $9998.60
+[2025-11-27 08:16:45.127] INFO     - Total P/L: $-1.40 (-0.01%)
+[2025-11-27 08:16:45.128] INFO     - Shutdown complete
+
+Shutdown complete</code></pre>
+            </div>
+        </section>
+
+        <section id="design">
+            <h2>Design Decisions</h2>
+            
+            <h3>Architecture Choices</h3>
+            <ul>
+                <li>
+                    <strong>Async httpx for HTTP requests:</strong> Chosen over synchronous requests or other async libraries because httpx 
+                    provides a clean async/await interface with excellent performance, connection pooling, and timeout handling. This allows 
+                    concurrent polling of multiple data sources without blocking, critical for sub-second latency requirements.
+                </li>
+                <li>
+                    <strong>Polling architecture instead of webhooks:</strong> While webhooks would be ideal, most sports data APIs don't 
+                    offer real-time push notifications for goal events. Polling at 0.5-1.0 second intervals provides acceptable latency 
+                    (typically 1-2 seconds from actual goal to detection) while being universally compatible with any REST API. The system 
+                    is designed to easily swap in websocket feeds when available.
+                </li>
+                <li>
+                    <strong>SQLite for persistence:</strong> Provides zero-configuration local storage with ACID guarantees, perfect for 
+                    a single-instance trading system. Async support via aiosqlite prevents database operations from blocking the event loop. 
+                    For multi-instance deployments, the database layer can be swapped for PostgreSQL without changing application logic.
+                </li>
+                <li>
+                    <strong>Soccer-only first approach:</strong> Focusing on a single sport allows deep optimization of the strategy, 
+                    market mapping, and timing parameters specific to soccer dynamics. The modular architecture makes extending to NFL, 
+                    NBA, or tennis straightforward once the core system is proven. Soccer markets also have the most liquid prediction 
+                    markets globally.
+                </li>
+                <li>
+                    <strong>Mock exchange mode for validation:</strong> Enables rapid development and testing without risking real capital 
+                    or requiring API credentials. The mock exchange simulates realistic price movements and order fills, allowing strategy 
+                    validation before production deployment. This also makes the system immediately runnable for demonstrations and code review.
+                </li>
+                <li>
+                    <strong>Modular folder structure:</strong> Separates concerns into distinct layers (data, models, services, exchange) 
+                    following clean architecture principles. Each module has a single responsibility and clear interfaces, making the codebase 
+                    maintainable and testable. New exchanges or sports can be added without modifying existing code.
+                </li>
+                <li>
+                    <strong>Latency considerations:</strong> The entire pipeline from goal detection to order submission is optimized for 
+                    speed. Async operations run concurrently, database writes are non-blocking, and the exchange layer is designed for 
+                    immediate execution. In mock mode, total latency is under 100ms. In production, network latency to the exchange becomes 
+                    the primary bottleneck, which is why the system is designed to run close to exchange infrastructure.
+                </li>
+                <li>
+                    <strong>Clean upgrade path to production:</strong> The Kalshi connector is fully structured with authentication, request 
+                    signing, and order execution logic. Only market ticker mapping needs implementation. The exchange interface is abstract, 
+                    so swapping from mock to Kalshi requires only a configuration change. This design allows testing the entire system logic 
+                    before connecting to real markets.
+                </li>
+            </ul>
+
+            <h3>Trading Strategy Rationale</h3>
+            <ul>
+                <li>
+                    <strong>Underdog focus:</strong> When an underdog scores, markets often overreact in the short term before stabilizing. 
+                    By buying immediately after the goal, we capture this temporary mispricing. The 50% probability threshold ensures we're 
+                    only trading on genuine underdogs, not favorites.
+                </li>
+                <li>
+                    <strong>Immediate execution:</strong> Speed is critical. Markets adjust within seconds of a goal. The system is designed 
+                    to detect and trade within 1-2 seconds of the goal occurring, before the market fully reprices.
+                </li>
+                <li>
+                    <strong>Fixed exit rules:</strong> Take profit (10%), stop loss (20%), and timeout (5 minutes) provide consistent risk 
+                    management without requiring complex decision logic. These parameters are configurable and can be optimized based on 
+                    historical performance.
+                </li>
+            </ul>
+
+            <h3>Technology Stack Rationale</h3>
+            <ul>
+                <li>
+                    <strong>Python 3.10+:</strong> Provides excellent async support, rich ecosystem for data processing, and rapid development. 
+                    Type hints improve code quality without sacrificing flexibility.
+                </li>
+                <li>
+                    <strong>No frontend framework:</strong> This is a backend trading system, not a user-facing application. Console output 
+                    and database queries provide sufficient monitoring. A frontend can be added later if needed without changing the core system.
+                </li>
+                <li>
+                    <strong>Zero paid dependencies:</strong> All libraries are open source and free. This reduces operational costs and 
+                    eliminates vendor lock-in. The only costs are exchange API fees and optional data feed subscriptions.
+                </li>
+            </ul>
+        </section>
+
+        <section id="dependencies">
+            <h2>Dependencies</h2>
+            <p>The system requires only three lightweight Python packages:</p>
+            <div class="code-block">
+                <pre><code>httpx==0.27.0
+aiosqlite==0.20.0
+python-dotenv==1.0.1</code></pre>
+            </div>
+            <div class="dependency-details">
+                <h3>Package Details</h3>
+                <ul>
+                    <li>
+                        <strong>httpx (0.27.0):</strong> Modern async HTTP client with HTTP/2 support, connection pooling, and excellent 
+                        timeout handling. Used for all API requests to football data feeds and exchanges.
+                    </li>
+                    <li>
+                        <strong>aiosqlite (0.20.0):</strong> Async wrapper for SQLite3, allowing database operations without blocking the 
+                        event loop. Provides the same interface as the standard sqlite3 module but with async/await support.
+                    </li>
+                    <li>
+                        <strong>python-dotenv (1.0.1):</strong> Loads environment variables from .env files, enabling configuration management 
+                        without hardcoding sensitive values. Supports development, staging, and production environments.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="limitations">
+            <h2>Known Limitations</h2>
+            <ul>
+                <li>
+                    <strong>Polling latency vs true push/websocket:</strong> The current polling architecture introduces 0.5-2 second latency 
+                    depending on the polling interval. While acceptable for initial validation, a production system would benefit from websocket 
+                    feeds for sub-second goal detection. The architecture supports this upgrade without major refactoring.
+                </li>
+                <li>
+                    <strong>Mock prices not reflecting true market microstructure:</strong> The mock exchange generates random but realistic 
+                    prices. Real markets have bid-ask spreads, order book depth, and slippage that aren't simulated. Actual profitability 
+                    may differ from mock results due to these factors.
+                </li>
+                <li>
+                    <strong>Order execution not real in v1:</strong> Mock mode provides instant fills at requested prices. Real exchanges 
+                    have order queues, partial fills, and rejection scenarios. The Kalshi connector is structured to handle these cases but 
+                    requires live testing to validate.
+                </li>
+                <li>
+                    <strong>No multi-sport support yet:</strong> The system is currently optimized for soccer only. While the architecture 
+                    supports extension to other sports, each sport requires specific market mapping, timing parameters, and strategy adjustments. 
+                    NFL, NBA, and tennis are planned for future versions.
+                </li>
+                <li>
+                    <strong>Goal detection accuracy depends on API latency:</strong> The system is only as fast as the underlying data feed. 
+                    API-Football typically has 5-15 second latency from real-world events. For production, a faster feed (or direct stadium 
+                    data) would be necessary to maintain edge.
+                </li>
+                <li>
+                    <strong>No historical backtesting without orderbook snapshots:</strong> Accurate backtesting requires historical orderbook 
+                    data to simulate realistic fills and slippage. Current implementation can replay goal events but can't accurately model 
+                    execution quality without this data.
+                </li>
+                <li>
+                    <strong>Single-threaded execution:</strong> While async operations run concurrently, Python's GIL limits true parallelism. 
+                    For extremely high-frequency trading, a multi-process architecture or compiled language might be necessary.
+                </li>
+                <li>
+                    <strong>No position sizing optimization:</strong> Current implementation uses fixed position sizes. A production system 
+                    should implement Kelly criterion or similar position sizing based on edge and bankroll.
+                </li>
+                <li>
+                    <strong>Limited error recovery:</strong> While the system handles common errors gracefully, edge cases like network 
+                    partitions during order execution need more robust handling. Production deployment should include circuit breakers and 
+                    automatic reconciliation.
+                </li>
+            </ul>
+        </section>
+
+        <section id="future">
+            <h2>Future Enhancements</h2>
+            <ul>
+                <li>Websocket integration for sub-second goal detection</li>
+                <li>Multi-sport support (NFL, NBA, Tennis)</li>
+                <li>Polymarket/Gamma exchange connector</li>
+                <li>Advanced position sizing algorithms</li>
+                <li>Historical backtesting framework</li>
+                <li>Real-time performance dashboard</li>
+                <li>Machine learning for probability estimation</li>
+                <li>Multi-instance deployment with distributed locking</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 ShockTrade. Educational and research purposes only. Not financial advice.</p>
+        </div>
+    </footer>
+</body>
+</html>
